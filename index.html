@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberShield | Cyber Security Awareness Platform</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --border: #24324f;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --safe: #22c55e;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+
+    /* Header & Nav */
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 24px;
+      text-align: center;
+    }
+    header h1 { color: var(--accent); font-size: 1.8rem; letter-spacing: 0.5px; }
+    header p { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+
+    .emergency-bar {
+      background: rgba(239, 68, 68, 0.15);
+      border-bottom: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+    }
+    .emergency-bar strong { color: #fff; }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 16px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active { background: var(--accent); color: #0b1120; border-color: var(--accent); }
+
+    /* Main Container */
+    main { max-width: 960px; margin: 24px auto; padding: 0 16px 40px; }
+    .section { display: none; animation: fadeIn 0.25s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    h2 { color: var(--accent); margin-bottom: 10px; font-size: 1.35rem; }
+    h3 { margin: 14px 0 8px; font-size: 1.05rem; color: #fff; }
+    p.sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 14px; }
+
+    /* Inputs & Buttons */
+    textarea, select {
+      width: 100%;
+      background: #0b1120;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+    .btn {
+      background: var(--accent);
+      color: #0b1120;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    /* Result Boxes */
+    .result-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 8px;
+      border-left: 4px solid var(--accent);
+      background: #0b1120;
+      display: none;
+    }
+    .risk-high { border-left-color: var(--danger); }
+    .risk-med { border-left-color: var(--warn); }
+    .risk-low { border-left-color: var(--safe); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .bg-danger { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .bg-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .bg-safe { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+
+    /* Digital Arrest Simulator */
+    .call-screen {
+      background: #090e1a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .caller-tag {
+      color: #f87171;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .dialogue { font-size: 1.05rem; margin: 10px 0 14px; color: #f8fafc; }
+
+    /* Permissions Grid */
+    .perm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+    .perm-item {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .perm-item input { transform: scale(1.2); cursor: pointer; }
+    .meter-bar {
+      height: 14px;
+      background: #1e293b;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    .meter-fill { height: 100%; width: 0%; transition: 0.3s; }
+
+    /* Quiz */
+    .quiz-q { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .quiz-opt { display: block; margin: 6px 0; cursor: pointer; color: #cbd5e1; }
+    ul.flags { margin-left: 18px; margin-top: 6px; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+
+  <div class="emergency-bar">
+    Victim of Cyber Fraud? Call <strong>1930</strong> (National Cyber Crime Helpline) immediately or report at <strong>cybercrime.gov.in</strong>
+  </div>
+
+  <header>
+    <h1>CyberShield Awareness Platform</h1>
+    <p>Interactive Defense Against Phishing, Digital Arrest Scams & Malicious Applications</p>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" onclick="openTab('phishing', this)">1. Phishing Analyzer</button>
+    <button class="tab-btn" onclick="openTab('arrest', this)">2. Digital Arrest Simulator</button>
+    <button class="tab-btn" onclick="openTab('malware', this)">3. Malicious App Auditor</button>
+    <button class="tab-btn" onclick="openTab('quiz', this)">4. Awareness Quiz</button>
+  </nav>
+
+  <main>
+    <!-- 1. PHISHING ANALYZER -->
+    <section id="phishing" class="section active">
+      <div class="card">
+        <h2>Phishing URL & Message Analyzer</h2>
+        <p class="sub">Paste any suspicious SMS, email, or link below to scan for common phishing indicators.</p>
+
+        <div>
+          <button class="btn btn-outline" onclick="loadSample(1)">Load Fake Bank SMS</button>
+          <button class="btn btn-outline" onclick="loadSample(2)">Load Fake Job Offer</button>
+          <button class="btn btn-outline" onclick="loadSample(3)">Load Safe Message</button>
+        </div>
+
+        <textarea id="phishInput" rows="4" placeholder="Paste suspicious text or URL here..."></textarea>
+        <button class="btn" onclick="analyzePhishing()">Scan for Threats</button>
+
+        <div id="phishResult" class="result-box"></div>
+      </div>
+    </section>
+
+    <!-- 2. DIGITAL ARREST SIMULATOR -->
+    <section id="arrest" class="section">
+      <div class="card">
+        <h2>Digital Arrest Scam Simulator</h2>
+        <p class="sub">Experience how scammers use fear and fake authority—and practice the right response.</p>
+
+        <div class="call-screen">
+          <div class="caller-tag">Incoming WhatsApp Video Call • "Crime Branch Officer"</div>
+          <p class="dialogue" id="arrestDialogue">
+            "Hello, I am Inspector Sharma from Mumbai Police. A FedEx parcel under your Aadhaar has illegal items. You are now under 'Digital Arrest'. Do not disconnect this video call or tell anyone, or we will arrest you immediately."
+          </p>
+          <div id="arrestChoices">
+            <button class="btn" onclick="arrestStep('panic')">Stay on the call & share Aadhaar to prove innocence</button>
+            <button class="btn" onclick="arrestStep('pay')">Ask how to settle the case by transferring money</button>
+            <button class="btn" onclick="arrestStep('hangup')">Disconnect immediately & verify via 1930 / local police</button>
+          </div>
+        </div>
+
+        <div id="arrestFeedback" class="result-box"></div>
+
+        <h3>Key Facts to Remember:</h3>
+        <ul class="flags">
+          <li><strong>No "Digital Arrest" exists:</strong> Indian police, CBI, ED, or RBI never conduct arrests or interrogations over WhatsApp/Skype video calls.</li>
+          <li><strong>No "Verification Accounts":</strong> Law enforcement never asks you to transfer money to a "safe" or "RBI verification" bank account.</li>
+          <li><strong>Urgency & Isolation:</strong> Scammers forbid you from calling family so nobody can warn you.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3. MALICIOUS APP AUDITOR -->
+    <section id="malware" class="section">
+      <div class="card">
+        <h2>Malicious App Permission Risk Auditor</h2>
+        <p class="sub">Select an app category and check the permissions it asks for to see if it behaves like spyware or a malicious APK.</p>
+
+        <label for="appType"><strong>Select App Type:</strong></label>
+        <select id="appType" onchange="auditApp()">
+          <option value="flashlight">Simple Flashlight / Wallpaper App</option>
+          <option value="loan">Instant Loan / Quick Cash APK (Outside Play Store)</option>
+          <option value="game">Offline Puzzle Game</option>
+        </select>
+
+        <div class="perm-grid">
+          <label class="perm-item"><input type="checkbox" value="sms" onchange="auditApp()"> Read SMS / OTPs</label>
+          <label class="perm-item"><input type="checkbox" value="accessibility" onchange="auditApp()"> Accessibility Service</label>
+          <label class="perm-item"><input type="checkbox" value="contacts" onchange="auditApp()"> Access Contacts & Call Logs</label>
+          <label class="perm-item"><input type="checkbox" value="install" onchange="auditApp()"> Install Unknown Apps</label>
+          <label class="perm-item"><input type="checkbox" value="camera" onchange="auditApp()"> Camera / Microphone</label>
+          <label class="perm-item"><input type="checkbox" value="storage" onchange="auditApp()"> Full Gallery / Storage</label>
+        </div>
+
+        <h3>Live Threat Meter: <span id="riskScoreText">0% (Low Risk)</span></h3>
+        <div class="meter-bar"><div id="meterFill" class="meter-fill"></div></div>
+        <div id="malwareResult" class="result-box" style="display:block;">
+          Select permissions above to inspect why malicious apps abuse them.
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. AWARENESS QUIZ -->
+    <section id="quiz" class="section">
+      <div class="card">
+        <h2>Cyber Security Readiness Quiz</h2>
+        <p class="sub">Test your knowledge across all three threat categories.</p>
+
+        <div class="quiz-q">
+          <p><strong>1. You receive an SMS: "Your bank KYC expired. Click bit.ly/kyc-update within 10 mins." What should you do?</strong></p>
+          <label class="quiz-opt"><input type="radio" name="q1" value="0"> Click the link and enter your net banking details</label>
+          <label class="quiz-opt"><input type="radio" name="q1" value="1"> Ignore the link and check directly inside your official bank app</label>
+        </div>
+
+        <div class="quiz-q">
+          <p><strong>2. Someone in police uniform on a WhatsApp video call says you are under "Digital Arrest." This is:</strong></p>
+          <label class="quiz-opt"><input type="radio" name="q2" value="1"> A scam—no legal provision for "Digital Arrest" exists in India</label>
+          <label class="quiz-opt"><input type="radio" name="q2" value="0"> A real online court procedure</label>
+        </div>
+
+        <div class="quiz-q">
+          <p><strong>3. Why is the "Accessibility Service" permission dangerous when granted to an unknown APK?</strong></p>
+          <label class="quiz-opt"><input type="radio" name="q3" value="1"> It lets malware read your screen, steal UPI PINs, and click buttons automatically</label>
+          <label class="quiz-opt"><input type="radio" name="q3" value="0"> It only changes the font size of the phone</label>
+        </div>
+
+        <div class="quiz-q">
+          <p><strong>4. Which is the official National Cyber Crime Helpline number in India?</strong></p>
+          <label class="quiz-opt"><input type="radio" name="q4" value="1"> 1930</label>
+          <label class="quiz-opt"><input type="radio" name="q4" value="0"> 1999</label>
+        </div>
+
+        <div class="quiz-q">
+          <p><strong>5. A friend sends an APK file on WhatsApp called "Wedding_Invitation.apk". What is the safest action?</strong></p>
+          <label class="quiz-opt"><input type="radio" name="q5" value="0"> Install it to view the invitation</label>
+          <label class="quiz-opt"><input type="radio" name="q5" value="1"> Never install APK files from WhatsApp; call the friend to warn them their account may be hacked</label>
+        </div>
+
+        <button class="btn" onclick="gradeQuiz()">Submit Quiz</button>
+        <div id="quizResult" class="result-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Tab Switching
+    function openTab(id, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // 1. Phishing Analyzer
+    function loadSample(num) {
+      const samples = {
+        1: "URGENT: Your SBI account will be blocked today! Update PAN KYC immediately at http://sbi-kyc-verify.xyz/login and enter OTP.",
+        2: "Congratulations! Part-time work from home Rs. 5000/day. Click bit.ly/easy-cash-job and pay Rs. 499 registration fee.",
+        3: "Hi team, our community project review is scheduled for tomorrow at 10 AM in Seminar Hall 2."
+      };
+      document.getElementById('phishInput').value = samples[num];
+      analyzePhishing();
+    }
+
+    function analyzePhishing() {
+      const text = document.getElementById('phishInput').value.trim();
+      const box = document.getElementById('phishResult');
+      if (!text) return;
+
+      const lower = text.toLowerCase();
+      let flags = [];
+      let score = 0;
+
+      if (/(urgent|immediately|blocked|suspended|24 hours|expire|within 10)/.test(lower)) {
+        flags.push("Creates artificial urgency or fear to stop you from thinking clearly.");
+        score += 30;
+      }
+      if (/(http:\/\/|bit\.ly|tinyurl|\.xyz|\.top|\.tk)/.test(lower)) {
+        flags.push("Contains an unencrypted (HTTP), shortened, or suspicious domain link.");
+        score += 35;
+      }
+      if (/(otp|kyc|pan|aadhaar|cvv|password|pin|bank)/.test(lower)) {
+        flags.push("Requests sensitive banking, KYC, or authentication details.");
+        score += 30;
+      }
+      if (/(congratulations|lottery|part-time|registration fee|easy cash)/.test(lower)) {
+        flags.push("Uses 'too good to be true' reward or upfront-fee lure.");
+        score += 25;
+      }
+
+      box.style.display = 'block';
+      box.className = 'result-box ' + (score >= 50 ? 'risk-high' : score >= 25 ? 'risk-med' : 'risk-low');
+
+      if (score >= 50) {
+        box.innerHTML = `<span class="badge bg-danger">HIGH PHISHING RISK</span><p><strong>Warning:</strong> Multiple scam indicators detected:</p><ul class="flags">${flags.map(f => `<li>${f}</li>`).join('')}</ul>`;
+      } else if (score >= 25) {
+        box.innerHTML = `<span class="badge bg-warn">SUSPICIOUS</span><p>Verify the sender through an official channel before acting:</p><ul class="flags">${flags.map(f => `<li>${f}</li>`).join('')}</ul>`;
+      } else {
+        box.innerHTML = `<span class="badge bg-safe">LOOKS SAFE</span><p>No common phishing patterns detected. Always stay cautious with unknown senders.</p>`;
+      }
+    }
+
+    // 2. Digital Arrest Simulator
+    function arrestStep(choice) {
+      const fb = document.getElementById('arrestFeedback');
+      fb.style.display = 'block';
+      if (choice === 'panic') {
+        fb.className = 'result-box risk-high';
+        fb.innerHTML = `<span class="badge bg-danger">DANGEROUS CHOICE</span><p>Scammers use your Aadhaar and video feed to intimidate you further and extract bank details. <strong>Never stay on the call.</strong></p>`;
+      } else if (choice === 'pay') {
+        fb.className = 'result-box risk-high';
+        fb.innerHTML = `<span class="badge bg-danger">SCAM TRAP TRIGGERED</span><p>This is the exact goal of a Digital Arrest scam. Police and RBI never ask for money to "clear" or "verify" a case.</p>`;
+      } else {
+        fb.className = 'result-box risk-low';
+        fb.innerHTML = `<span class="badge bg-safe">CORRECT RESPONSE</span><p>You broke the scammer's psychological control! Block the number, take a screenshot, and report it on <strong>cybercrime.gov.in</strong> or call <strong>1930</strong>.</p>`;
+      }
+    }
+
+    // 3. Malicious App Auditor
+    function auditApp() {
+      const checked = Array.from(document.querySelectorAll('#malware input:checked')).map(i => i.value);
+      const weights = { sms: 30, accessibility: 35, contacts: 20, install: 25, camera: 15, storage: 15 };
+      const reasons = {
+        sms: "<strong>Read SMS/OTP:</strong> Lets banking trojans silently steal 2FA OTPs and drain accounts.",
+        accessibility: "<strong>Accessibility Service:</strong> Gives malware full control to read screens and approve UPI/bank transfers.",
+        contacts: "<strong>Contacts & Call Logs:</strong> Abused by illegal loan apps to harass your family and friends.",
+        install: "<strong>Install Unknown Apps:</strong> Allows a harmless-looking app to secretly download spyware.",
+        camera: "<strong>Camera/Mic:</strong> Can be used for covert recording or blackmail.",
+        storage: "<strong>Full Storage:</strong> Allows theft of private photos, Aadhaar scans, and documents."
+      };
+
+      let score = checked.reduce((sum, key) => sum + weights[key], 0);
+      if (score > 100) score = 100;
+
+      const fill = document.getElementById('meterFill');
+      const label = document.getElementById('riskScoreText');
+      const box = document.getElementById('malwareResult');
+
+      fill.style.width = score + '%';
+      if (score >= 60) {
+        fill.style.background = '#ef4444';
+        label.textContent = `${score}% (CRITICAL RISK — Likely Malware/Spyware)`;
+        box.className = 'result-box risk-high';
+      } else if (score >= 25) {
+        fill.style.background = '#f59e0b';
+        label.textContent = `${score}% (MODERATE RISK — Over-privileged App)`;
+        box.className = 'result-box risk-med';
+      } else {
+        fill.style.background = '#22c55e';
+        label.textContent = `${score}% (LOW RISK)`;
+        box.className = 'result-box risk-low';
+      }
+
+      box.innerHTML = checked.length === 0
+        ? "Select permissions above to inspect why malicious apps abuse them."
+        : `<p><strong>Detected Permission Risks:</strong></p><ul class="flags">${checked.map(c => `<li>${reasons[c]}</li>`).join('')}</ul>`;
+    }
+
+    // 4. Quiz Grading
+    function gradeQuiz() {
+      let score = 0;
+      for (let i = 1; i <= 5; i++) {
+        const ans = document.querySelector(`input[name="q${i}"]:checked`);
+        if (ans && ans.value === "1") score++;
+      }
+      const box = document.getElementById('quizResult');
+      box.style.display = 'block';
+      box.className = 'result-box ' + (score >= 4 ? 'risk-low' : score >= 2 ? 'risk-med' : 'risk-high');
+      box.innerHTML = `<h3>Your Score: ${score} / 5</h3><p>${
+        score === 5 ? "Excellent! You are well-prepared to spot and stop modern cyber scams." :
+        score >= 3 ? "Good awareness! Review the modules above to close the remaining gaps." :
+        "High vulnerability! Walk through all three modules above to protect yourself."
+      }</p>`;
+    }
+  </script>
+</body>
+</html>
